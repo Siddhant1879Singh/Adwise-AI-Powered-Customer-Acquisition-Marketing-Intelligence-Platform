@@ -1,5 +1,7 @@
 # AdWise — AI-Powered Marketing Intelligence & Customer Acquisition Platform
 
+Deployed : https://adwise-ai-powered-customer-acquisit.vercel.app/
+
 AdWise is a production-oriented marketing intelligence platform that transforms raw campaign CSV exports into deterministic analytics, chronological ML forecasts, constrained budget allocations, and multi-agent executive recommendations.
 
 ## Architecture
