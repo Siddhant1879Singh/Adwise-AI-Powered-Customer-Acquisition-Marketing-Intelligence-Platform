@@ -1,128 +1,142 @@
-# AdWise — AI-Powered Marketing Intelligence & Customer Acquisition Platform
+<div align="center">
 
-Deployed : https://adwise-ai-powered-customer-acquisit.vercel.app/
+# AdWise
 
-AdWise is a production-oriented marketing intelligence platform that transforms raw campaign CSV exports into deterministic analytics, chronological ML forecasts, constrained budget allocations, and multi-agent executive recommendations.
+### From campaign CSVs to forecasts, budget scenarios, and executive-ready marketing insights.
 
-## Architecture
+**An AI-powered marketing intelligence platform combining deterministic analytics, chronological ML forecasting, constrained budget optimization, and a grounded multi-agent assistant.**
 
+[Live Demo](https://adwise-ai-powered-customer-acquisit.vercel.app/)
+
+</div>
+
+---
+
+## What it does
+
+Upload marketing campaign data and AdWise turns it into a decision workflow:
+
+**Upload CSV → Validate & Normalize → Analyze Performance → Forecast Outcomes → Optimize Budget → Generate AI Strategy**
+
+Instead of asking an LLM to invent business numbers, AdWise calculates metrics and model outputs in Python first. The AI workflow uses those verified results to explain performance and help explore scenarios.
+
+## Explore the platform
+
+| Capability | What you get |
+|---|---|
+| **Campaign analytics** | CAC, ROAS, CTR, CPC, CPL, conversion rate, revenue per customer, and contribution estimates |
+| **Flexible CSV ingestion** | Column mapping, schema checks, date/value validation, duplicate checks, and channel normalization |
+| **ML forecasting** | Chronological train/test evaluation comparing Ridge with Random Forest, Gradient Boosting, and XGBoost |
+| **Budget optimization** | SciPy constrained allocation across channels with total-budget and channel-bound constraints |
+| **Multi-agent strategy** | Six LangGraph specialists analyze data, performance, acquisition, forecasts, optimization, and strategy |
+| **AI assistant** | Tool-based access to verified analytics, forecasts, and budget simulations |
+| **Executive reporting** | Saved reports plus PDF and CSV exports |
+| **Workspace security** | JWT authentication and workspace-level data isolation |
+
+## The core design
+
+<div align="center">
+
+**Numbers come from deterministic code. AI interprets and coordinates.**
+
+</div>
+
+| Component | Role |
+|---|---|
+| Next.js dashboard | Campaign, channel, forecast, optimizer, and AI chat views |
+| FastAPI backend | Auth, workspace boundaries, ingestion, analytics, ML, and agent APIs |
+| Python analytics | Reproducible marketing metrics with safe denominator handling |
+| ML service | Chronological evaluation, model comparison, persisted forecasting artifacts |
+| SciPy optimizer | Budget allocation under explicit constraints |
+| LangGraph + LiteLLM | Six-agent workflow and provider abstraction |
+| PostgreSQL + Redis | Persistent workspace data and rate-limiting support |
+
+## Workflow
+
+1. Register and create a workspace.
+2. Load demo data or upload a campaign CSV.
+3. Review validation and normalized campaign data.
+4. Explore channel and campaign performance.
+5. Run forecasts and compare model results.
+6. Set budget constraints and simulate allocation.
+7. Ask the AI assistant to explain results or generate an executive strategy.
+8. Export a report for further review.
+
+## Quick start
+
+### Docker Compose
+1. Copy <code>.env.example</code> to <code>.env</code> and set a strong <code>SECRET_KEY</code>. An LLM provider key is optional.
+2. Start the application:
+
+```bash
+docker compose up --build
 ```
-+-------------------------------------------------------------------------+
-|                        Next.js 14 + TypeScript UI                       |
-|  Overview · Campaigns · Channels · Forecasting · Optimizer · AI Chat    |
-+------------------------------------+------------------------------------+
-                                     | REST / JWT (Bearer)
-+------------------------------------v------------------------------------+
-|                             FastAPI Backend                             |
-|  Auth · Workspaces · CSV Pipeline · Analytics · ML · Optimizer · Agents |
-+--------+--------------------+--------------------+----------------------+
-         |                    |                    |
-+--------v--------+  +--------v--------+  +--------v--------+
-|   PostgreSQL    |  |      Redis      |  |  LiteLLM +      |
-|  (SQLAlchemy)   |  | (Rate Limiting) |  |  LangGraph      |
-+-----------------+  +-----------------+  +-----------------+
-```
 
-## Technology Stack
+3. Open **http://localhost:3000**, register, create a workspace, and choose **Load Demo Data** or **Upload CSV**.
 
-- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS, Recharts, React Hook Form, Zod, Lucide Icons
-- **Backend:** Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, Pandas, NumPy, SciPy
-- **Machine Learning:** Scikit-learn (Ridge, Random Forest, Gradient Boosting), XGBoost, Joblib, optional MLflow
-- **Agentic AI:** LangGraph stateful multi-agent orchestration + LiteLLM provider abstraction (with deterministic fallback when no API key is configured)
-- **Infrastructure:** Docker, Docker Compose, PostgreSQL 16, Redis 7, Pytest, GitHub Actions
+### Local development
 
-## Features
-
-1. **Multi-Workspace Auth & Isolation:** JWT authentication with bcrypt password hashing and strict workspace-level access checks.
-2. **Flexible CSV Ingestion & Schema Mapping:** Auto-detects column mappings (`Date`, `Campaign`, `Channel`, `Spend`, `Revenue`, `Customers`, etc.), validates missing values, invalid dates, negative numbers, duplicates, and normalizes channel names (e.g., `fb ads` → `Meta Ads`).
-3. **Deterministic Marketing Analytics:** Computes CAC, ROAS, CTR, CPC, CPL, Conversion Rate, Revenue per Customer, and Contribution Estimate safely with zero-denominator protection.
-4. **ML Forecasting:** Chronological train/test split comparing Ridge baseline vs. Random Forest, Gradient Boosting, and XGBoost. Reports MAE, RMSE, and MAPE (when mathematically appropriate), persists models with Joblib, and falls back transparently to a labelled baseline if data is too small.
-5. **Constrained Budget Optimizer:** Uses SciPy SLSQP over channel-specific concave diminishing-returns curves (`alpha * spend^beta`) under min/max channel bounds and total budget constraints.
-6. **LangGraph Multi-Agent Workflow:** Orchestrates 6 specialized agents (Data Analyst, Campaign Performance, Customer Acquisition Intelligence, Forecasting, Budget Optimization, and Marketing Strategist) grounded strictly in verified Python outputs.
-7. **AI Marketing Assistant:** Conversational interface with tool calling (`get_overall_performance`, `get_channel_performance`, `simulate_budget_allocation`, `get_revenue_forecast`, etc.).
-8. **Executive Reports & Export:** Generates and stores executive reports with PDF (ReportLab) and formula-injection-safe CSV exports.
-
-## Repository Structure
-
-```
-Adwise/
-├── backend/
-│   ├── alembic/                 # Database migration environment
-│   ├── app/
-│   │   ├── agents/              # LangGraph workflow, LiteLLM client, AI assistant
-│   │   ├── api/v1/              # Versioned FastAPI routers
-│   │   ├── core/                # Config, DB, security, rate limiter
-│   │   ├── models/              # SQLAlchemy ORM models
-│   │   ├── schemas/             # Pydantic request/response schemas
-│   │   └── services/            # CSV pipeline, analytics, ML, optimizer, exporter
-│   ├── tests/                   # Pytest unit & E2E integration tests
-│   ├── Dockerfile
-│   └── requirements.txt
-├── frontend/
-│   ├── src/app/                 # Next.js App Router pages
-│   ├── src/components/          # AppShell, AuthGate, CsvUploadModal, AppProvider
-│   ├── src/lib/                 # Typed API client & formatters
-│   ├── Dockerfile
-│   └── package.json
-├── .github/workflows/ci.yml
-├── docker-compose.yml
-└── .env.example
-```
-
-## Quick Start (Docker Compose)
-
-1. Copy `.env.example` to `.env` and set a strong `SECRET_KEY` (and optionally an LLM key such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY`).
-2. Start the full stack:
-   ```bash
-   docker compose up --build
-   ```
-3. Open `http://localhost:3000` in your browser, register an account, create a workspace, and click **Load Demo Data** or **Upload CSV**.
-
-## Local Development (Without Docker)
-
-### Backend
+**Backend**
 ```bash
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\activate | macOS/Linux: source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Frontend
+**Frontend**
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-## Running Tests
-
+**Tests**
 ```bash
 cd backend
 pytest -v
 ```
 
-## Environment Variables
+## Stack
 
-| Variable | Description | Default |
-|---|---|---|
-| `DATABASE_URL` | SQLAlchemy DB URI (`postgresql+psycopg://...` or `sqlite:///...`) | `sqlite:///./storage/adwise.db` |
-| `SECRET_KEY` | JWT signing secret | dev default (change in prod) |
-| `REDIS_URL` | Redis URL for rate limiting | unset (in-memory fallback) |
-| `LLM_MODEL` | LiteLLM model identifier | `gpt-4o-mini` |
-| `OPENAI_API_KEY` / `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | Optional LLM provider key | unset (deterministic fallback) |
-| `MLFLOW_ENABLED` | Enable MLflow experiment logging | `false` |
-| `NEXT_PUBLIC_API_URL` | Backend API base URL for frontend | `http://localhost:8000/api/v1` |
+**Frontend:** Next.js 14 · TypeScript · Tailwind CSS · Recharts · React Hook Form · Zod  
+**Backend:** Python · FastAPI · Pydantic · SQLAlchemy · Alembic  
+**Data & ML:** Pandas · NumPy · Scikit-learn · XGBoost · Joblib · SciPy  
+**Agentic AI:** LangGraph · LiteLLM  
+**Infra & quality:** PostgreSQL · Redis · Docker · Pytest · GitHub Actions
 
-## Deployment Notes (Render + Managed Postgres/Redis)
+<details>
+<summary><strong>ML and optimization details</strong></summary>
 
-- Deploy `backend/` as a Web Service using `backend/Dockerfile` with `DATABASE_URL` pointing to Managed PostgreSQL and `REDIS_URL` pointing to Managed Redis.
-- Deploy `frontend/` as a Web Service using `frontend/Dockerfile` with build-arg/env `NEXT_PUBLIC_API_URL` set to your backend URL.
-- **Storage note:** Production PaaS filesystems are ephemeral; mount a persistent disk at `/app/storage` or swap `UPLOAD_STORAGE_DIR`/`MODEL_STORAGE_DIR` for S3/object storage in `datasets.py` and `forecasting.py`.
+- Forecasting uses a chronological train/test split rather than assuming randomly shuffled observations represent future performance.
+- Candidate models include Ridge, Random Forest, Gradient Boosting, and XGBoost.
+- Evaluation reports MAE, RMSE, and MAPE when mathematically appropriate.
+- Small datasets trigger a clearly labelled baseline fallback rather than pretending a robust model was trained.
+- Budget optimization uses channel-specific concave diminishing-return curves and SciPy SLSQP subject to channel bounds and a total-budget constraint.
 
-## Known Limitations
+</details>
 
-- Attribution relies on the channel/campaign revenue columns provided in the uploaded CSV (no multi-touch attribution modeling).
-- Budget optimizer curves assume stationary channel elasticity over the modeled horizon.
-- When no LLM API key is configured, AI insights and chat run in transparent deterministic-fallback mode using verified Python analytics rather than generative prose.
+<details>
+<summary><strong>Agent workflow & trust boundary</strong></summary>
+
+Six specialist roles cover data analysis, campaign performance, customer acquisition intelligence, forecasting, budget optimization, and marketing strategy.
+
+The workflow is grounded in verified Python outputs. Tool calls access analytics and scenario functions; generated language does not replace the underlying calculations. If no LLM key is configured, the app uses a transparent deterministic fallback for insights and chat.
+
+</details>
+
+<details>
+<summary><strong>Known limitations</strong></summary>
+
+- Attribution depends on campaign/channel revenue columns in the uploaded data; this is not multi-touch attribution.
+- Budget response curves assume stationary channel elasticity over the modeled horizon.
+- Historical validation does not guarantee future campaign performance.
+- Predictions and budget scenarios are decision support, not causal proof that a spend change will create the predicted revenue.
+
+</details>
+
+---
+
+**AdWise connects analytics, forecasting, optimization, and AI strategy in one workflow—while keeping business calculations verifiable.**
